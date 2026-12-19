@@ -235,7 +235,7 @@ $('sourceMode').onclick=()=>{
  $('sourceMode').textContent=sourceClicks?'Клик: источник':'Клик: рукопись'
 }
 const readerFrame=$('manuscriptFrame'),readerStatus=$('readerStatus'),details=$('nodeDetails')
-$('readerPdf').href=S.pdf.url
+$('readerPdf').href=manuscriptURL.replace(/\.tex$/,'.pdf')
 const readerLines=Object.freeze({
  MS:59,SIG:43,DEF:100,TABLE:103,Q20:118,BRACE:128,COCYCLE:128,CAY:132,
  TRANSPORT:138,EXT:144,DA:144,RANK:155,QUOT:163,THM54:174,FINBR:174,Q21:180,
@@ -303,7 +303,7 @@ function choose(k,p,fromReader=false){
  const inManuscriptTree=p=>p===home||p?.startsWith(home+'/')
  const current=fromReader?(key(active)===k&&inManuscriptTree(active)&&surface.querySelector('[aria-current=true]')?active:
   Array.from(surface.querySelectorAll('[data-key]')).find(el=>el.dataset.key===k&&inManuscriptTree(el.dataset.p))?.dataset.p):null
- let next=active+'/'+k;active=p||current||(active&&children(key(active)).includes(k)?next:paths[k])||''
+ let next=active+'/'+k;active=p||current||(fromReader?paths[k]:active&&children(key(active)).includes(k)?next:paths[k])||''
  if(active){
  if(!current){
   if(k=='SEND'||k=='MS'){view='overview';anchor='SEND'}
