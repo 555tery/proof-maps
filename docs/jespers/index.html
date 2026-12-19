@@ -63,10 +63,10 @@ main{height:calc(100dvh - 128px)}.pin{height:56px;display:flex;align-items:cente
 #mini{z-index:4}
 @media(max-width:800px){#mini:not([hidden]){display:block;width:77px;height:51px;right:9px;bottom:9px}}
 @media(prefers-reduced-motion:reduce){#cards [data-p],.branch-edge{transition:none}}
-</style>
+#legend{right:12px;gap:5px 12px;z-index:2;line-height:1.25;font-size:12px}#legend>span,.legend-mark{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.legend-mark{min-width:23px;justify-content:center;color:#564990}.legend-mark .leafbook{width:20px;height:18px;margin:0;color:#187564}#legend .legend-mark i,.legend-sheet .legend-mark i{display:block;margin:0}.legend-mark .lg-line,.legend-mark .lg-dash{width:21px;height:0;border-top:2px solid #674f9f;border-radius:0}.legend-mark .lg-dash{border-top-style:dashed}.legend-mark .lg-node,.legend-mark .lg-ring{width:10px;height:10px;border-radius:50%;background:#6550a8}.legend-mark .lg-ring{background:transparent;border:2px solid #6550a8;box-shadow:0 0 0 2px #e8dfff}.legend-mark .lg-grid{width:17px;height:17px;border:1px dashed #8990ac;border-radius:50%}.legend-sheet{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 11px;margin:10px 0 15px}.legend-sheet dt,.legend-sheet dd{margin:0;padding:2px 0}.legend-sheet dd{font-size:14px;line-height:1.42}.legend-sheet dd b{color:#342854}.legend-audit{font-size:13px;font-weight:600;color:#462c84;border:1px solid #ded3ef}.pin #legendHelp{background:#3b335f}.pin #legendHelp:hover,.pin #legendHelp:focus-visible{background:#554787}.pin #audit .audit-mobile{display:none}@media(max-width:800px){.pin #audit .audit-desktop{display:none}.pin #audit .audit-mobile{display:inline}.pin #audit,.pin #legendHelp{padding:6px}}</style>
 <header><svg viewBox="0 0 40 40"><path d="M7 21 21 6 33 16 24 33 7 21 33 16M21 6l3 27" stroke="currentColor" stroke-width="2" fill="none"/><g stroke="white" stroke-width="2" fill="currentColor"><circle cx="7" cy="21" r="6"/><circle cx="21" cy="6" r="5.6"/><circle cx="33" cy="16" r="5.6"/><circle cx="24" cy="33" r="6"/></g></svg><b>Jespers et al.</b><div class="subtitle">Круговое дерево</div><label class="row search"><i data-i="search"></i><input id="query" placeholder="Поиск по дереву" aria-label="Поиск по дереву"><kbd>/</kbd></label><button id="books" title="Материалы"><i data-i="book"></i><span>Материалы</span></button><button id="help" title="Как читать карту"><i data-i="help"></i></button></header>
-<div class="pin"><button id="pin"><strong>Properzi/Rump.jl &nbsp; #4</strong> <span>Сильвии Проперци · 12 декабря 2026</span></button><a href="https://github.com/Properzi/Rump.jl/issues/4" target="_blank">GitHub</a><button id="audit">Проверка связей</button></div><main><section id="map"><div id="surface"><div id="world"><svg id="lines"></svg><div id="cards"></div></div><div id="texts"></div><div id="focusLabel" aria-hidden="true" hidden></div></div><div id="tip" hidden></div>
-<div class="tools"><div class="bar float"><button id="all" class="on" title="Показать всё дерево и снять выделение"><i data-i="graph"></i>Обзор</button><button id="branch" title="Показать всё дерево, не снимая выделение"><i data-i="path"></i>Всё дерево</button><button id="up" title="На один уровень ближе к корню">Назад</button></div><select id="jump" aria-label="Выбрать результат"></select><button id="sourceMode" aria-pressed="false" title="Переключить между переходом в рукописи и открытием первоисточника">Клик: рукопись</button><div class="count float" id="count"></div></div><div class="legend" id="legend"></div>
+<div class="pin"><button id="pin"><strong>Properzi/Rump.jl &nbsp; #4</strong> <span>Сильвии Проперци · 12 декабря 2026</span></button><a href="https://github.com/Properzi/Rump.jl/issues/4" target="_blank">GitHub</a><button id="audit" aria-label="Проверка связей"><span class="audit-desktop">Проверка связей</span><span class="audit-mobile">Связи</span></button><button id="legendHelp" aria-controls="drawer">Легенда</button></div><main><section id="map"><div id="surface"><div id="world"><svg id="lines"></svg><div id="cards"></div></div><div id="texts"></div><div id="focusLabel" aria-hidden="true" hidden></div></div><div id="tip" hidden></div>
+<div class="tools"><div class="bar float"><button id="all" class="on" title="Показать всё дерево и снять выделение"><i data-i="graph"></i>Обзор</button><button id="branch" title="Показать всё дерево, не снимая выделение"><i data-i="path"></i>Всё дерево</button><button id="up" title="На один уровень ближе к корню">Назад</button></div><select id="jump" aria-label="Выбрать результат"></select><button id="sourceMode" aria-pressed="false" title="Переключить между переходом в рукописи и открытием первоисточника">Клик: рукопись</button><div class="count float" id="count"></div></div><div class="legend" id="legend" role="group" aria-label="Условные обозначения карты"></div>
 <div class="zoom float"><button id="minus" title="Уменьшить">−</button><button id="percent" title="Масштаб 100%"></button><button id="plus" title="Увеличить">+</button><div class="sep"></div><button id="fit" title="Показать дерево"><i data-i="fit"></i></button><button id="focusNode" title="К выбранному узлу"><i data-i="focus"></i></button></div><canvas class="float" id="mini" width="498" height="330" title="Перейти к области карты" aria-label="Мини-карта: показывает всё дерево и границы видимой области"></canvas>
 </section><aside id="side" aria-label="Рукопись и сведения об узле">
 <div class="head row reader-head"><strong>Рукопись</strong><a id="readerPdf" target="_blank" rel="noopener">PDF ↗</a><button id="nodeInfo" aria-expanded="false" aria-controls="nodeDetails">Об узле</button><button id="expand" aria-label="Изменить ширину рукописи" title="Изменить ширину рукописи"><i data-i="expand"></i></button></div>
@@ -84,7 +84,6 @@ const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll
 function kind(k){if(k=='I64')return 'history';if(k=='DEF'||k=='MS'||k=='SEND')return 'step';let n=N[k];return n.kind=='literature'?'book':n.kind=='lemma'?'lemma':n.kind=='step'||k=='Q22'?'step':n.num||titles[k]&&k!='MS'?'result':'history'}
 function code(k){return ({Q21:'Q-21',Q20:'Q-20',Q38:'Q-38',U10:'U-10',RING:'8.6',NS16:'U-16',BRACE:'Q-04c',TABLE:'Q-04a',COCYCLE:'Q-04b',Q22:'Q-22'})[k]||N[k].num||''}
 function tag(k,full=false){const n=N[k],i=kind(k);return '<div class="tag" style="--c:'+colors[i]+'">'+icon(i)+(k=='SEND'?'Issue №4':k=='DEF'?'Определение':k=='NS16'?'Частично':k=='INJ'?'Следствие':k=='MS'?'Рукопись':names[i])+' '+(full&&n.num?n.num:'')+'<span>'+(!full||code(k)!=n.num?code(k):'')+'</span></div>'}
-$('legend').innerHTML=Object.keys(colors).map(i=>'<span><i style="background:'+colors[i]+'"></i>'+names[i]+'</span>').join('')
 jump.innerHTML='<option value="">К результату</option>'+Object.entries(titles).map(([k,t])=>'<option value="'+k+'">'+t+'</option>').join('')
 
 let selected='SEND',active='',paths=Object.create(null),occurrences=Object.create(null),pos=Object.create(null),boxes=[],edges=[],z=1,tx=0,ty=0,bounds,tab=0,drag=null,miniScale=1
@@ -158,7 +157,8 @@ function init(){
  })
  lineLayer.innerHTML=rings.concat(curves).join('')
  lineLayer.querySelectorAll('[data-path]').forEach(el=>{edgeEls[el.dataset.path]=el})
- $('legend').innerHTML='<span>Всё дерево</span><span>'+bookIcon+'Статья</span><span>Пунктир к заметке о подбрейсах — отдельная ветвь</span>'
+ $('legend').innerHTML=[['line','Доказательство / состав'],['dash','Другие связи'],['book','Статья'],['node','Узел']].map(([symbol,label])=>'<span>'+legendMark(symbol)+label+'</span>').join('')
+ layoutLegend()
 }
 function highlight(){
  if(litCard){litCard.classList.remove('lit');litCard.removeAttribute('aria-current')}
@@ -194,9 +194,12 @@ function annotate(){
  }
  texts.innerHTML=out.join('')
 }
+function legendMark(symbol){return '<span class="legend-mark" aria-hidden="true">'+(symbol==='book'?bookIcon:['result','lemma','step','history'].includes(symbol)?icon(symbol):'<i class="lg-'+symbol+'"></i>')+'</span>'}
+function layoutLegend(){const tools=map.querySelector('.tools');if(tools)$('legend').style.top=(tools.offsetTop+tools.offsetHeight+5)+'px'}
 function cameraArea(){
  const h=map.clientHeight,tools=map.querySelector('.tools')
- const y=Math.min(Math.max(12,tools?.offsetTop+tools?.offsetHeight+11||55),h*.44)
+ const legend=$('legend'),legendEnd=mobile()?0:legend.offsetTop+legend.offsetHeight+6
+ const y=Math.min(Math.max(12,tools?.offsetTop+tools?.offsetHeight+11||55,legendEnd),h*.44)
  const floor=Math.max(y+36,h-(mobile()?51:59))
  return {x:map.clientWidth/2,y:(y+floor)/2,top:y,height:floor-y}
 }
@@ -401,7 +404,7 @@ $('plus').onclick=()=>zoom(1.25)
 $('minus').onclick=()=>zoom(.8)
 $('percent').onclick=()=>zoom(1/z)
 $('closePanel').onclick=()=>showDetails(false)
-$('expand').onclick=()=>{side.classList.toggle('wide');if(activeMode==='focus')center(false);else fit(false)}
+$('expand').onclick=()=>{side.classList.toggle('wide');layoutLegend();if(activeMode==='focus')center(false);else fit(false)}
 surface.addEventListener('pointermove',ev=>{
  let el=ev.target.closest('.point'),tip=$('tip')
  if(!el||drag||ev.pointerType=='touch'){tip.hidden=true;return}
@@ -450,6 +453,23 @@ mini.onclick=e=>{
  transform()
 }
 function popup(title,body){drawer.innerHTML='<div class="row"><b>'+title+'</b><button class="push" id="hide" title="Закрыть">'+icon('x')+'</button></div>'+body;drawer.hidden=false;drawer.scrollTop=0;$('hide').onclick=()=>drawer.hidden=true}
+$('legendHelp').onclick=()=>{
+ const examples=[
+ ['line','Сплошная линия','Шаг доказательства или состав документа: например, теорема входит в рукопись.'],
+ ['dash','Пунктир','Постановка вопроса, литература, история, сравнение, справка или перенос метода. Сам по себе пунктир не говорит, используется ли результат в доказательстве.'],
+ ['book','Открытая книга','Внешняя статья или другой источник в дереве. В центре кнопка «Рукопись» с книгой открывает наш текст.'],
+ ['node','Точка','Результат, лемма, шаг рассуждения или другая запись. Цвет на карте показывает ветвь, а не тип или статус результата.'],
+ ['ring','Обводка и яркие линии','Выбранный узел и путь от центра к нему. Приглушённые узлы остаются кликабельными.'],
+ ['grid','Концентрические кольца','Уровни раскладки, а не математические связи. Пунктир от центра к заметке о подбрейсах ведёт к отдельной работе.'],
+ ['result','Ромб с галочкой','Результат. Что именно утверждается, указано в карточке.'],
+ ['lemma','Куб','Лемма.'],
+ ['step','Лист','Шаг, определение или документ.'],
+ ['history','Круговая стрелка','История исследования.']]
+ popup('Легенда карты','<dl class="legend-sheet">'+examples.map(([symbol,label,meaning])=>'<dt>'+legendMark(symbol)+'</dt><dd><b>'+label+'</b><br>'+meaning+'</dd>').join('')+'</dl><button class="legend-audit" id="legendAudit">Посмотреть точные типы связей</button>')
+ $('legendAudit').onclick=e=>{e.stopPropagation();$('audit').click()}
+ $('hide').onclick=()=>{drawer.hidden=true;$('legendHelp').focus()}
+ $('hide').focus()
+}
 function materials(mode='',q=''){
  const index=new Map()
  for(const k of keys){
@@ -487,8 +507,8 @@ $('audit').onclick=()=>{
 function search(){let q=query.value.toLowerCase().trim().replace(/[- ]/g,'');let list=keys.filter(k=>[k,code(k),titles[k],N[k].label,N[k].description,N[k].num].join(' ').toLowerCase().replace(/[- ]/g,'').includes(q));popup(q?'Найдено · '+list.length:'Основные результаты',(q?list:Object.keys(titles)).map(k=>row(k,code(k))).join('')||'<p>Совпадений нет</p>')}
 query.oninput=query.onfocus=search
 document.addEventListener('click',e=>{let b=e.target.closest('[data-key]'),t=e.target.closest('[data-tab]');if(b&&(!surface.contains(b)||!moved||!e.detail)){const x=sourceClicks&&surface.contains(b)&&activeSource(b.dataset.key,b.dataset.p);if(x?.exact)window.open(x.url,'_blank','noopener');else choose(b.dataset.key,b.dataset.p)}if(t){tab=Number(t.dataset.tab);read()}if(!e.target.closest('header,#drawer,.pin'))drawer.hidden=true})
-document.onkeydown=e=>{if(e.key=='Escape'){if(!drawer.hidden){drawer.hidden=true;query.blur()}else $('closePanel').click()}if(e.key=='/'&&document.activeElement!=query&&document.activeElement.id!="findSource"){e.preventDefault();query.focus()}if(e.key=='Enter'&&document.activeElement==query)drawer.querySelector('[data-key]')?.click()}
-window.addEventListener('resize',()=>{if(activeMode==='focus')center(false);else if(activeMode==='fit')fit(false);else{cancelCamera();transform()}})
+document.onkeydown=e=>{if(e.key=='Escape'){if(!drawer.hidden){if($('legendAudit'))$('hide').click();else{drawer.hidden=true;query.blur()}}else $('closePanel').click()}if(e.key=='/'&&document.activeElement!=query&&document.activeElement.id!="findSource"){e.preventDefault();query.focus()}if(e.key=='Enter'&&document.activeElement==query)drawer.querySelector('[data-key]')?.click()}
+window.addEventListener('resize',()=>{layoutLegend();if(activeMode==='focus')center(false);else if(activeMode==='fit')fit(false);else{cancelCamera();transform()}})
 init()
 const initialKey=location.hash.slice(1)
 fit(false)
