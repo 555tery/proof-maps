@@ -46,11 +46,28 @@ main{height:calc(100dvh - 128px)}.pin{height:56px;display:flex;align-items:cente
  #nodeDetails{max-height:45%}
  #paper{padding:10px 14px 24px}
 }
+
+#surface.has-selection #cards [data-p]:not(.lit){opacity:.43}
+#surface.has-selection #cards [data-p]:not(.lit):hover,
+#surface.has-selection #cards [data-p]:not(.lit):focus-visible{opacity:.85}
+#cards [data-p],.branch-edge{transition:opacity .18s}
+#surface.has-selection .branch-edge:not(.route){opacity:.19}
+#surface.has-selection .branch-edge.route{opacity:.82;stroke-width:3}
+#surface .branch-edge.active-edge{opacity:1;stroke-width:4}
+#surface.has-selection #texts button:not(.lit){opacity:.58}
+#surface.is-moving #texts{visibility:hidden}
+#surface .point.lit{opacity:1;z-index:5;box-shadow:0 0 0 3px white,0 0 0 6px var(--h);background:#fff}
+#surface .point.lit span{background:var(--h);transform:scale(1.18)}
+#surface .point.article.lit .leafbook{transform:scale(1.05);filter:none}
+#focusLabel{position:absolute;max-width:min(240px,76%);pointer-events:none;z-index:5;padding:5px 10px;border:1px solid #dad2f3;border-radius:8px;background:#fff;box-shadow:0 2px 7px #31235922;color:#342565;font:600 12px/1.25 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-align:center;transform:translate(-50%,0);overflow-wrap:anywhere}
+#mini{z-index:4}
+@media(max-width:800px){#mini:not([hidden]){display:block;width:77px;height:51px;right:9px;bottom:9px}}
+@media(prefers-reduced-motion:reduce){#cards [data-p],.branch-edge{transition:none}}
 </style>
 <header><svg viewBox="0 0 40 40"><path d="M7 21 21 6 33 16 24 33 7 21 33 16M21 6l3 27" stroke="currentColor" stroke-width="2" fill="none"/><g stroke="white" stroke-width="2" fill="currentColor"><circle cx="7" cy="21" r="6"/><circle cx="21" cy="6" r="5.6"/><circle cx="33" cy="16" r="5.6"/><circle cx="24" cy="33" r="6"/></g></svg><b>Jespers et al.</b><div class="subtitle">Круговое дерево</div><label class="row search"><i data-i="search"></i><input id="query" placeholder="Поиск по дереву" aria-label="Поиск по дереву"><kbd>/</kbd></label><button id="books" title="Материалы"><i data-i="book"></i><span>Материалы</span></button><button id="help" title="Как читать карту"><i data-i="help"></i></button></header>
-<div class="pin"><button id="pin"><strong>Properzi/Rump.jl &nbsp; #4</strong> <span>Сильвии Проперци · 12 декабря 2026</span></button><a href="https://github.com/Properzi/Rump.jl/issues/4" target="_blank">GitHub</a><button id="audit">Проверка связей</button></div><main><section id="map"><div id="surface"><div id="world"><svg id="lines"></svg><div id="cards"></div></div><div id="texts"></div></div><div id="tip" hidden></div>
-<div class="tools"><div class="bar float"><button id="all" class="on"><i data-i="graph"></i>Обзор</button><button id="branch"><i data-i="path"></i>Всё дерево</button><button id="up" title="На один уровень ближе к корню">Назад</button></div><select id="jump" aria-label="Выбрать результат"></select><button id="sourceMode" aria-pressed="false" title="Переключить между переходом в рукописи и открытием первоисточника">Клик: рукопись</button><div class="count float" id="count"></div></div><div class="legend" id="legend"></div>
-<div class="zoom float"><button id="minus" title="Уменьшить">−</button><button id="percent" title="Масштаб 100%"></button><button id="plus" title="Увеличить">+</button><div class="sep"></div><button id="fit" title="Показать дерево"><i data-i="fit"></i></button><button id="focusNode" title="К выбранному узлу"><i data-i="focus"></i></button></div><canvas class="float" id="mini" width="498" height="330" title="Перейти к области карты"></canvas>
+<div class="pin"><button id="pin"><strong>Properzi/Rump.jl &nbsp; #4</strong> <span>Сильвии Проперци · 12 декабря 2026</span></button><a href="https://github.com/Properzi/Rump.jl/issues/4" target="_blank">GitHub</a><button id="audit">Проверка связей</button></div><main><section id="map"><div id="surface"><div id="world"><svg id="lines"></svg><div id="cards"></div></div><div id="texts"></div><div id="focusLabel" aria-hidden="true" hidden></div></div><div id="tip" hidden></div>
+<div class="tools"><div class="bar float"><button id="all" class="on" title="Показать всё дерево и снять выделение"><i data-i="graph"></i>Обзор</button><button id="branch" title="Показать всё дерево, не снимая выделение"><i data-i="path"></i>Всё дерево</button><button id="up" title="На один уровень ближе к корню">Назад</button></div><select id="jump" aria-label="Выбрать результат"></select><button id="sourceMode" aria-pressed="false" title="Переключить между переходом в рукописи и открытием первоисточника">Клик: рукопись</button><div class="count float" id="count"></div></div><div class="legend" id="legend"></div>
+<div class="zoom float"><button id="minus" title="Уменьшить">−</button><button id="percent" title="Масштаб 100%"></button><button id="plus" title="Увеличить">+</button><div class="sep"></div><button id="fit" title="Показать дерево"><i data-i="fit"></i></button><button id="focusNode" title="К выбранному узлу"><i data-i="focus"></i></button></div><canvas class="float" id="mini" width="498" height="330" title="Перейти к области карты" aria-label="Мини-карта: показывает всё дерево и границы видимой области"></canvas>
 </section><aside id="side" aria-label="Рукопись и сведения об узле">
 <div class="head row reader-head"><strong>Рукопись</strong><a id="readerPdf" target="_blank" rel="noopener">PDF ↗</a><button id="nodeInfo" aria-expanded="false" aria-controls="nodeDetails">Об узле</button><button id="expand" aria-label="Изменить ширину рукописи" title="Изменить ширину рукописи"><i data-i="expand"></i></button></div>
 <div id="readerStatus" aria-live="polite"></div><iframe id="manuscriptFrame" title="Полный текст рукописи о свободных косых брейсах" src="manuscript.html"></iframe>
@@ -70,137 +87,181 @@ function tag(k,full=false){const n=N[k],i=kind(k);return '<div class="tag" style
 $('legend').innerHTML=Object.keys(colors).map(i=>'<span><i style="background:'+colors[i]+'"></i>'+names[i]+'</span>').join('')
 jump.innerHTML='<option value="">К результату</option>'+Object.entries(titles).map(([k,t])=>'<option value="'+k+'">'+t+'</option>').join('')
 
-let selected=Object.hasOwn(N,location.hash.slice(1))?location.hash.slice(1):'MS',root=nsKeys.includes(selected)&&!mainKeys.includes(selected)?'NS16':'SEND',pos={},shown=[],edges=[],z=1,tx=0,ty=0,bounds,tab=0,drag=null,miniScale
+let selected='SEND',active='',paths=Object.create(null),occurrences=Object.create(null),pos=Object.create(null),boxes=[],edges=[],z=1,tx=0,ty=0,bounds,tab=0,drag=null,miniScale=1
 const mobile=()=>innerWidth<=800,base=k=>E.filter(e=>e.target===k),direct=e=>e.relation==='p'
 const modes={h:'История исследования',p:'Шаг доказательства',c:'Связь с литературой',q:'Постановка вопроса',x:'Сравнение границ',s:'Справочная статья',m:'Перенос метода',d:'Состав документа'}
 const children=k=>base(k).map(e=>e.source)
-const tau=2*Math.PI,xy=(r,a)=>[Math.cos(a)*r,Math.sin(a)*r],hues=['#6247cf','#5563d7','#1b79bc','#1287a4','#078373','#398054','#b37521','#ba5e56','#9953b4']
-let active='',paths={},boxes=[],view='overview',anchor='SEND',track=[],dense=false
-let home='SEND/MS',labels={SEND:'Сильвии Проперци',MS:'Рукопись',Q21:'Остаточная конечность',RANK:'Свобода групп',STAR:'Все решения YBE',Q38:'Неинъективность',INJ:'Инъективный класс',NEGSTAR:'Подмногообразия',RING:'Радикальные кольца',I64:'История модели',FIB:'Слои карты p'}
-let codes={Q21:'Q-21 · 4.3',RANK:'§ 3',STAR:'★ · 7.1',Q38:'ВОПРОС 3.9',INJ:'★ · 8.2',NEGSTAR:'★ · 9.1',RING:'ВОПРОС 8.6',I64:'ISSUE №64',FIB:'§ 8'}
+const tau=2*Math.PI,xy=(r,a)=>[Math.cos(a)*r,Math.sin(a)*r],hues=['#6247cf','#5563d7','#1b79bc','#1287a4','#078373','#398054','#b37521','#ba5e56','#9953b4','#786880']
+const home='SEND/MS',appendix=home+'/NS16',labels={SEND:'Сильвии Проперци',MS:'Рукопись',Q21:'Остаточная конечность',RANK:'Свобода групп',STAR:'Все решения YBE',Q38:'Неинъективность',INJ:'Инъективный класс',NEGSTAR:'Подмногообразия',RING:'Радикальные кольца',I64:'История модели',FIB:'Слои карты p'}
 const key=p=>p.split('/').at(-1),title=k=>labels[k]||N[k].short||N[k].label
+const inAppendix=p=>p===appendix||p.startsWith(appendix+'/')
+const focusLabel=$('focusLabel'),cards=$('cards'),lineLayer=$('lines'),texts=$('texts')
+const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)')
+let cameraFrame=0,cameraGoal=null,activeMode='fit',litCard=null,litRoute=[]
+const pointEls=Object.create(null),edgeEls=Object.create(null)
 function init(){
- const mainPaths=Object.create(null),extraPaths=Object.create(null)
- function index(k,p,into){if(!into[k]||into[k].split('/').length>p.split('/').length)into[k]=p;for(let t of children(k))index(t,p+'/'+t,into)}
- index('SEND','SEND',mainPaths);index('NS16','NS16',extraPaths)
- paths={...extraPaths,...mainPaths}
-}
-function arrangement(){
- boxes=[];edges=[];pos={};dense=view=='full'
- let start=view=='focus'?anchor:home,origin=key(start),list=children(origin)
- let add=(p,r,ang,level,h,parent,style)=>{
- let k=key(p),[x,y]=xy(r,ang),b={k,p,x,y,r,ang,level,h,style,ids:children(k)}
- boxes.push(b);pos[p]=[x,y]
- if(parent)edges.push({source:p,target:parent,rel:base(key(parent)).find(t=>t.source==k)?.relation||'d',h})
- return b}
- if(start===home){add('SEND',0,0,0,'#6145c9',null,'hub');pos[home]=[0,0]}
- else add(start,0,0,0,'#6145c9',null,'hub')
- let maxR=0
- if(!dense){
- let radius=list.length>7?272:list.length>5?242:213
- list.forEach((k,i)=>{
- let a=-Math.PI/2+i*tau/list.length,p=start+'/'+k,h=start===home?hues[i]:colors[kind(k)],c=children(k)
- add(p,radius,a,1,h,start,'petal')
- let span=Math.min(.59,tau/list.length*.74,(c.length-1)*.142)
- c.forEach((v,j)=>add(p+'/'+v,radius+120,a+span*(j/(c.length-1||1)-.5),2,h,p,'bud'))
- })
- maxR=radius+120
- }else{
+ const list=[...new Set(children('MS').concat('NS16'))]
+ const add=(p,r,ang,level,h,parent)=>{
+  const k=key(p),[x,y]=xy(r,ang)
+  boxes.push({k,p,x,y,r,ang,level,h});pos[p]=[x,y]
+  ;(occurrences[k]??=[]).push(p)
+  if(parent)edges.push({source:p,target:parent,
+    rel:p===appendix?'s':base(key(parent)).find(t=>t.source===k)?.relation||'d',h})
+ }
+ add('SEND',0,0,0,'#6145c9',null);pos[home]=[0,0];occurrences.MS=[home]
  let cursor=0
- function weight(k){return children(k).reduce((a,t)=>a+weight(t),0)||1}
- let total=weight(origin)+list.length*2
+ const childMemo=Object.fromEntries(Object.keys(N).map(k=>[k,children(k)])),weights=Object.create(null)
+ function weight(k){return weights[k]??=(childMemo[k].reduce((a,t)=>a+weight(t),0)||1)}
+ const total=list.reduce((a,k)=>a+weight(k)+2,0)
  function place(k,p,parent,level,i){
- let first=cursor
- if(!children(k).length)cursor++
- else for(let v of children(k))place(v,p+'/'+v,p,level+1,i)
- let a=-Math.PI/2+((first+cursor)/2)*tau/total,r=level*112+130
- maxR=Math.max(maxR,r);add(p,r,a,level,hues[i],parent,'tiny')
+  let first=cursor
+  if(!childMemo[k].length)cursor++
+  else for(let v of childMemo[k])place(v,p+'/'+v,p,level+1,i)
+  const a=-Math.PI/2+((first+cursor)/2)*tau/total,r=level*112+130
+  add(p,r,a,level,hues[i%hues.length],parent)
  }
- list.forEach((v,i)=>{place(v,start+'/'+v,start,1,i);cursor+=2})
- }
- if(dense){
- let prev=0
+ list.forEach((v,i)=>{place(v,home+'/'+v,home,1,i);cursor+=2})
+
+ let maxR=0
  for(let depth=1;depth<=Math.max(...boxes.map(v=>v.level));depth++){
- let set=boxes.filter(v=>v.level===depth).sort((a,b)=>a.ang-b.ang)
- let r=Math.max(set[0].r,prev+112,set.length*29/tau),gap=2*Math.asin(13/r)
- let cut=0,max=-1
- for(let i=0;i<set.length;i++){let size=set[(i+1)%set.length].ang+(i+1==set.length?tau:0)-set[i].ang;if(size>max){max=size;cut=(i+1)%set.length}}
- let seq=set.slice(cut).concat(set.slice(0,cut))
- let angles=seq.map((b,i)=>b.ang+(i+cut>=set.length?tau:0))
- let low=(angles[0]+angles.at(-1)-tau)/2+gap/2,high=low+tau-gap
- for(let i=0;i<seq.length;i++)angles[i]=Math.max(angles[i],i?angles[i-1]+gap:low)
- for(let i=seq.length-1;i>=0;i--)angles[i]=Math.min(angles[i],i==seq.length-1?high:angles[i+1]-gap)
- seq.forEach((b,i)=>{b.r=r;b.ang=angles[i];pos[b.p]=xy(r,b.ang);[b.x,b.y]=pos[b.p]})
- prev=r;maxR=r
+  const set=boxes.filter(v=>v.level===depth).sort((a,b)=>a.ang-b.ang)
+  const r=Math.max(set[0].r,maxR+112,set.length*29/tau),gap=2*Math.asin(13/r)
+  let cut=0,max=-1
+  for(let i=0;i<set.length;i++){
+   const length=set[(i+1)%set.length].ang+(i+1===set.length?tau:0)-set[i].ang
+   if(length>max){max=length;cut=(i+1)%set.length}
+  }
+  const seq=set.slice(cut).concat(set.slice(0,cut))
+  const angles=seq.map((b,i)=>b.ang+(i+cut>=set.length?tau:0))
+  const low=(angles[0]+angles.at(-1)-tau)/2+gap/2,high=low+tau-gap
+  for(let i=0;i<seq.length;i++)angles[i]=Math.max(angles[i],i?angles[i-1]+gap:low)
+  for(let i=seq.length-1;i>=0;i--)angles[i]=Math.min(angles[i],i===seq.length-1?high:angles[i+1]-gap)
+  seq.forEach((b,i)=>{b.r=r;b.ang=angles[i];pos[b.p]=xy(r,b.ang);[b.x,b.y]=pos[b.p]})
+  maxR=r
  }
+ const size=maxR+29;bounds=[-size,-size,size,size];miniScale=148/size
+ for(const [k,items] of Object.entries(occurrences)){
+  items.sort((a,b)=>Number(inAppendix(a))-Number(inAppendix(b))||a.split('/').length-b.split('/').length||a.localeCompare(b))
+  paths[k]=items[0]
  }
- shown=boxes.map(b=>b.p)
- const size=maxR+21;bounds=[-size,-size,size,size]
- $('cards').innerHTML=boxes.map(b=>{
- const {k,p,x,y,h,style,ids}=b,attr=' data-key="'+k+'" data-p="'+p+'" aria-label="'+esc(N[k].label)+'" style="--h:'+h+';left:'+x+'px;top:'+y+'px"',cap=codes[k]||((kind(k)=='book'?'СТАТЬЯ':names[kind(k)])+' '+code(k))
- if(style=='hub'){
- if(start===home)return '<div class="core"><button class="heart" data-key="SEND" data-p="SEND"><small>PROPERZI / RUMP.JL</small><strong>Issue #4</strong>Сильвии Проперци</button><button class="manuscript" data-key="MS" data-p="SEND/MS">'+icon('book')+'Рукопись</button></div>'
- return '<button class="focuscore" '+attr+'><small>'+esc(cap)+'</small>'+esc(title(k))+'</button>'}
- if(style=='petal')return '<button class="petal '+(title(k).length>27?'lengthy':'')+'" '+attr+'><small>'+icon(kind(k))+esc(cap)+'</small><b>'+esc(title(k))+'</b></button>'
- return '<button class="point '+style+(kind(k)=='book'?' article':'')+'" '+attr+'>'+(kind(k)=='book'?bookIcon:'<span></span>')+'</button>'
+ cards.innerHTML=boxes.map(({k,p,x,y,h,level})=>{
+  if(!level)return '<div class="core"><button class="heart" data-key="SEND" data-p="SEND"><small>PROPERZI / RUMP.JL</small><strong>Issue #4</strong>Сильвии Проперци</button><button class="manuscript" data-key="MS" data-p="SEND/MS">'+icon('book')+'Рукопись</button></div>'
+  return '<button class="point tiny'+(kind(k)==='book'?' article':'')+'" data-key="'+k+'" data-p="'+p+'" aria-label="'+esc(N[k].label)+'" title="'+esc(N[k].label)+'" style="--h:'+h+';left:'+x+'px;top:'+y+'px">'+(kind(k)==='book'?bookIcon:'<span></span>')+'</button>'
  }).join('')
- $('all').classList.toggle('on',view=='overview');$('branch').classList.toggle('on',dense);$('up').disabled=view!='focus';$('mini').hidden=!dense
- $('legend').innerHTML=view=='focus'?'<button data-key="SEND">Issue #4</button> / '+esc(title(origin)):dense?'Всё дерево · '+(boxes.length+1)+' позиций с повторами':'9 ветвей · 62 узла · 108 связей'
- $('legend').innerHTML+='<span>'+bookIcon+'Статья</span>'
- draw()
-}
-function draw(){
- let arr=Object.fromEntries(boxes.map(b=>[b.p,b]))
- arr[home]??={r:0,ang:0}
- let rings=[...new Set(boxes.map(b=>b.r))].filter(r=>r>0).map(r=>'<circle r="'+r+'" fill="none" stroke="#cbcfe2" stroke-width="'+(dense?1.8:1)+'" stroke-dasharray="3 6"/>').join('')
- let curves=edges.map(e=>{
- let b=arr[e.source],a=arr[e.target],mid=(a.r+b.r)*.5
- let line='M'+pos[e.target].join(' ')+' C'+xy(mid,a.r?a.ang:b.ang).join(' ')+' '+xy(mid,b.ang).join(' ')+' '+pos[e.source].join(' ')
- let strong=active==e.source||active.startsWith(e.source+'/')
- return '<path d="'+line+'" fill="none" stroke="'+e.h+'" opacity="'+(strong?1:dense?.62:.69)+'" stroke-width="'+(strong?3.6:dense?2.4:2)+'" '+(!['p','d'].includes(e.rel)?'stroke-dasharray="5 5"':'')+'/>'
- }).join('')
- $('lines').innerHTML=rings+curves
- surface.querySelectorAll('[data-p]').forEach(el=>{
-  const current=el.dataset.p===active
-  el.classList.toggle('lit',current)
-  if(current)el.setAttribute('aria-current','true');else el.removeAttribute('aria-current')
+ cards.querySelectorAll('[data-p]').forEach(el=>{pointEls[el.dataset.p]=el})
+ const arr=Object.fromEntries(boxes.map(b=>[b.p,b]));arr[home]={r:0,ang:0}
+ const rings=[...new Set(boxes.map(b=>b.r))].filter(Boolean).map(r=>'<circle r="'+r+'" fill="none" stroke="#d1d4e3" stroke-width="1.8" stroke-dasharray="3 6"/>')
+ const curves=edges.map(e=>{
+  const b=arr[e.source],a=arr[e.target],mid=(a.r+b.r)*.5
+  const d='M'+pos[e.target].join(' ')+' C'+xy(mid,a.r?a.ang:b.ang).join(' ')+' '+xy(mid,b.ang).join(' ')+' '+pos[e.source].join(' ')
+  return '<path class="branch-edge" data-path="'+e.source+'" d="'+d+'" fill="none" stroke="'+e.h+'" opacity=".61" stroke-width="2.3" '+(!['p','d'].includes(e.rel)?'stroke-dasharray="5 5"':'')+'/>'
  })
- transform()
+ lineLayer.innerHTML=rings.concat(curves).join('')
+ lineLayer.querySelectorAll('[data-path]').forEach(el=>{edgeEls[el.dataset.path]=el})
+ $('legend').innerHTML='<span>Всё дерево</span><span>'+bookIcon+'Статья</span><span>Пунктир к заметке о подбрейсах — отдельная ветвь</span>'
+}
+function highlight(){
+ if(litCard){litCard.classList.remove('lit');litCard.removeAttribute('aria-current')}
+ for(const el of litRoute)el.classList.remove('route','active-edge')
+ litRoute=[]
+ litCard=active?pointEls[active]:null
+ if(litCard){litCard.classList.add('lit');litCard.setAttribute('aria-current','true')}
+ surface.classList.toggle('has-selection',!!litCard)
+ const parts=active.split('/')
+ while(parts.length>2){
+  const p=parts.join('/'),el=edgeEls[p]
+  if(el){el.classList.add('route');el.classList.toggle('active-edge',p===active);litRoute.push(el)}
+  parts.pop()
+ }
+ const parent=parts.length>1?parts.slice(0,-1).join('/'):''
+ $('up').disabled=!(active&&parent)
+ focusLabel.textContent=active&&active!==home&&active!=='SEND'?title(selected):''
 }
 function annotate(){
- if(!dense){$('texts').innerHTML='';return}
- let placed=[],out=[],w=map.clientWidth,h=map.clientHeight
- let core=112*z;placed.push([tx-core,ty-core,tx+core,ty+core])
- for(let b of boxes.slice().sort((a,b)=>a.level-b.level)){
- if(!b.level||z<.42&&b.level>1||z<.67&&b.level>4)continue
- let x=tx+b.x*z,y=ty+b.y*z,dir=b.x<0?-1:1,txt=title(b.k),len=Math.min(210,txt.length*8.15+24)
- if(x<0||y<8||x>w||y>h-8)continue
- let pad=12*z+4,l=x+(dir<0?-len-pad:pad),r=l+len
- if(l<1||r>w||boxes.some(t=>t!==b&&Math.abs(ty+t.y*z-y)<14+10*z&&tx+t.x*z>=l-10*z&&tx+t.x*z<=r+10*z)||placed.some(([a,c,d,f])=>l<d&&r>a&&y-13<f&&y+13>c))continue
- placed.push([l,y-13,r,y+13])
- out.push('<button data-key="'+b.k+'" data-p="'+b.p+'" style="left:'+l+'px;top:'+(y-12)+'px;width:'+len+'px;color:'+b.h+'">'+esc(txt)+'</button>')
+ const w=map.clientWidth,h=map.clientHeight,area=cameraArea()
+ const taken=[[tx-108*z,ty-108*z,tx+108*z,ty+108*z]]
+ const local=boxes.filter(b=>b.level&&b.p!==active&&tx+b.x*z>5&&tx+b.x*z<w-5&&ty+b.y*z>area.top&&ty+b.y*z<h-43)
+ local.sort((a,b)=>a.level-b.level)
+ const out=[]
+ for(const b of local){
+  if(out.length===28)break
+  if(z<.43&&b.level>1||z<.65&&b.level>4)continue
+  const x=tx+b.x*z,y=ty+b.y*z,txt=title(b.k),len=Math.min(192,txt.length*7.2+23),pad=13*z+5
+  const l=x+(x>w/2?-len-pad:pad),r=l+len
+  if(l<3||r>w-3||local.some(t=>t!==b&&Math.abs(ty+t.y*z-y)<11+8*z&&tx+t.x*z>=l-8*z&&tx+t.x*z<=r+8*z)||taken.some(([a,c,d,f])=>l<d&&r>a&&y-12<f&&y+12>c))continue
+  taken.push([l,y-12,r,y+12])
+  out.push('<button data-key="'+b.k+'" data-p="'+b.p+'" style="left:'+l+'px;top:'+(y-12)+'px;width:'+len+'px;color:'+b.h+'">'+esc(txt)+'</button>')
  }
- $('texts').innerHTML=out.join('')
+ texts.innerHTML=out.join('')
 }
-function transform(){
- world.style.transform='translate('+tx+'px,'+ty+'px) scale('+z+')';$('percent').textContent=Math.round(z*100)+'%'
- $('tip').hidden=true;annotate()
- if(!dense)return
- const c=mini.getContext('2d'),[x,y,r,b]=bounds;let s=miniScale=305/(r-x)
+function cameraArea(){
+ const h=map.clientHeight,tools=map.querySelector('.tools')
+ const y=Math.min(Math.max(12,tools?.offsetTop+tools?.offsetHeight+11||55),h*.44)
+ const floor=Math.max(y+36,h-(mobile()?51:59))
+ return {x:map.clientWidth/2,y:(y+floor)/2,top:y,height:floor-y}
+}
+function fitGoal(){
+ const c=cameraArea(),extent=bounds[2]*2
+ return {z:Math.max(.016,Math.min(1,Math.max(40,map.clientWidth-16)/extent,c.height/extent)),x:c.x,y:c.y}
+}
+function focusGoal(){
+ if(!active||!Object.hasOwn(pos,active))return fitGoal()
+ const [x,y]=pos[active],c=cameraArea()
+ const scale=Math.min(3,Math.max(mobile()?.87:1.02,z))
+ return {z:scale,x:c.x-x*scale,y:c.y-y*scale}
+}
+function transform(moving=false){
+ world.style.transform='translate('+tx+'px,'+ty+'px) scale('+z+')'
+ $('percent').textContent=Math.max(1,Math.round(z*100))+'%'
+ $('tip').hidden=true;surface.classList.toggle('is-moving',moving)
+ if(!moving)annotate()
+ const at=active&&pos[active],lx=at?tx+at[0]*z:-1,ly=at?ty+at[1]*z:-1
+ const hw=Math.min(126,map.clientWidth*.38),area=cameraArea()
+ focusLabel.hidden=!focusLabel.textContent||lx<0||ly<area.top||lx>map.clientWidth||ly>map.clientHeight-42
+ if(!focusLabel.hidden){
+  focusLabel.style.left=Math.min(map.clientWidth-hw,Math.max(hw,lx))+'px'
+  focusLabel.style.top=ly+Math.max(8,14*z)+4+'px'
+ }
+ const c=mini.getContext('2d'),s=miniScale
+ if(!c)return
  c.clearRect(0,0,498,330);c.save();c.translate(249,165);c.scale(s,s)
- for(let t of boxes){c.fillStyle=t.h;c.fillRect(t.x-18,t.y-18,36,36)}
- c.strokeStyle='#7050db';c.lineWidth=4/s;c.fillStyle='#774ff51c';for(let f of ['fillRect','strokeRect'])c[f](-tx/z,-ty/z,map.clientWidth/z,map.clientHeight/z);c.restore()
+ for(const t of boxes){
+  c.globalAlpha=!active||t.p===active?1:.53;c.fillStyle=t.h
+  c.fillRect(t.x-17,t.y-17,34,34)
+ }
+ if(at){c.globalAlpha=1;c.strokeStyle='#5035be';c.lineWidth=2.5/s;c.strokeRect(at[0]-24,at[1]-24,48,48)}
+ c.globalAlpha=1;c.strokeStyle='#7050db';c.lineWidth=3/s;c.fillStyle='#774ff51c'
+ c.fillRect(-tx/z,-ty/z,map.clientWidth/z,map.clientHeight/z);c.strokeRect(-tx/z,-ty/z,map.clientWidth/z,map.clientHeight/z)
+ c.restore()
 }
-function center(reset=true){
- if(!dense)return fit()
- if(reset)z=1;let [x,y]=pos[active]||[0,0];tx=map.clientWidth/2-x*z;ty=map.clientHeight/2-y*z;transform()
+function cancelCamera(){
+ if(cameraFrame)cancelAnimationFrame(cameraFrame)
+ cameraFrame=0;cameraGoal=null
 }
-function fit(){
- let h=map.clientHeight,tools=map.querySelector('.tools'),top=mobile()?tools.offsetTop+tools.offsetHeight+8:74,foot=mobile()?41:51
- const space=Math.max(62,h-top-foot)
- z=Math.max(.06,Math.min(dense?1:1.35,(map.clientWidth-15)/(bounds[2]*2),space/(bounds[2]*2)));tx=map.clientWidth/2;ty=top+space/2;transform()
+function moveCamera(goal,smooth=true){
+ cancelCamera()
+ if(!smooth||reducedMotion.matches||Math.abs(tx-goal.x)+Math.abs(ty-goal.y)+60*Math.abs(z-goal.z)<1){
+  z=goal.z;tx=goal.x;ty=goal.y;transform();return
+ }
+ cameraGoal=goal
+ const start=performance.now(),old={z,x:tx,y:ty}
+ const ox=old.x/old.z,oy=old.y/old.z,gx=goal.x/goal.z,gy=goal.y/goal.z
+ const animate=now=>{
+  const p=Math.max(0,Math.min(1,(now-start)/460)),u=p*p*(3-2*p)
+  z=old.z*Math.pow(goal.z/old.z,u);tx=z*(ox+(gx-ox)*u);ty=z*(oy+(gy-oy)*u)
+  if(p<1){transform(true);cameraFrame=requestAnimationFrame(animate)}
+  else{cameraFrame=0;cameraGoal=null;z=goal.z;tx=goal.x;ty=goal.y;transform()}
+ }
+ cameraFrame=requestAnimationFrame(animate)
 }
-function zoom(f,x=map.clientWidth/2,y=map.clientHeight/2){let v=Math.min(4,Math.max(.05,z*f));tx=x+(tx-x)*v/z;ty=y+(ty-y)*v/z;z=v;transform()}
+function fit(smooth=true){activeMode='fit';moveCamera(fitGoal(),smooth)}
+function center(smooth=true){activeMode=active?'focus':'fit';moveCamera(focusGoal(),smooth)}
+function zoom(f,x=map.clientWidth/2,y=map.clientHeight/2,moving=false){
+ cancelCamera();activeMode='manual'
+ const v=Math.min(4,Math.max(fitGoal().z*.68,z*f))
+ tx=x+(tx-x)*v/z;ty=y+(ty-y)*v/z;z=v;transform(moving)
+}
+reducedMotion.addEventListener?.('change',()=>{if(reducedMotion.matches&&cameraGoal)moveCamera(cameraGoal,false)})
 const manuscriptURL=S.tex.url
 const questionFor={MS:'jask',RANK:'jask',Q21:'jask',STAR:'jstar',U10:'jstar',INJ:'jstar',NEGSTAR:'jstar',Q38:'jq',FIB:'jq',RING:'jring',NS16:'jask',THM54:'jrf',LOC:'jmodel',SIG:'jsig',IMAGE:'jst'}
 const notesAt={SEND:{url:S.contact.url,note:'Сообщение с рукописью',exact:true},MS:{url:manuscriptURL+'#L59-L70',note:'Рукопись · Теорема 1.1 и соответствие вопросам',exact:true},THM54:{...S.jrf,exact:true},Q38:{url:manuscriptURL+'#L347-L367',note:'Рукопись · §8, Теорема 8.1 и доказательство',exact:true},RING:{url:manuscriptURL+'#L419-L436',note:'Рукопись · §10, Теорема 10.1 и доказательство',exact:true},STAR:{url:manuscriptURL+'#L328-L345',note:'Рукопись · §7, случаи без ограничения категории',exact:true},SP:{url:manuscriptURL+'#L423-L424',note:'Рукопись · где применяется теорема Спекера',exact:true}}
@@ -256,8 +317,10 @@ function syncReader(scroll=true){
  }else if(selected==='SEND'){
   readerStatus.textContent='Нажмите узел, чтобы перейти к фрагменту рукописи.'
  }else{
-  readerStatus.textContent=nsKeys.includes(selected)&&!mainKeys.includes(selected)
-   ?'Отдельная заметка, не часть этой рукописи. ':'Для этого узла нет отдельного места в рукописи. '
+  readerStatus.textContent=!active
+   ?'Архивный материал, вне текущего дерева. '
+   :nsKeys.includes(selected)&&!mainKeys.includes(selected)
+    ?'Отдельная заметка, не часть этой рукописи. ':'Для этого узла нет отдельного места в рукописи. '
   if(url?.startsWith('https://')){
    const a=document.createElement('a')
    a.href=url;a.target='_blank';a.rel='noopener';a.textContent='Открыть источник ↗'
@@ -298,33 +361,47 @@ function read(){
  details.scrollTop=0
 }
 
-function choose(k,p,fromReader=false){
+function closestOccurrence(k,p,fromReader){
+ if(p&&Object.hasOwn(pos,p)&&key(p)===k)return p
+ if(active&&key(active)===k)return active
+ if(!paths[k])return ''
+ const options=occurrences[k].filter(x=>!fromReader||!inAppendix(x))
+ if(!options.length)return paths[k]
+ const current=active.split('/')
+ let best=options[0],score=-1
+ for(const x of options){
+  const parts=x.split('/')
+  let common=0
+  while(common<parts.length&&common<current.length&&parts[common]===current[common])common++
+  if(common>score){score=common;best=x}
+ }
+ return best
+}
+function choose(k,p,fromReader=false,smooth=true){
  drawer.hidden=true;query.value='';query.blur();tab=0;selected=k
- const inManuscriptTree=p=>p===home||p?.startsWith(home+'/')
- const current=fromReader?(key(active)===k&&inManuscriptTree(active)&&surface.querySelector('[aria-current=true]')?active:
-  Array.from(surface.querySelectorAll('[data-key]')).find(el=>el.dataset.key===k&&inManuscriptTree(el.dataset.p))?.dataset.p):null
- let next=active+'/'+k;active=p||current||(fromReader?paths[k]:active&&children(key(active)).includes(k)?next:paths[k])||''
- if(active){
- if(!current){
-  if(k=='SEND'||k=='MS'){view='overview';anchor='SEND'}
-  else{view='focus';anchor=children(k).length?active:active.split('/').slice(0,-1).join('/');if(anchor==home)view='overview'}
- }
- arrangement()
- if(fromReader&&dense)center();else fit()
- }
+ active=k==='SEND'?'':closestOccurrence(k,p,fromReader)
+ highlight()
+ if(active)center(smooth)
+ else if(k==='SEND')fit(smooth)
+ else{cancelCamera();transform()}
  read();syncReader(!fromReader);try{history.replaceState(null,'','#'+k)}catch{}
 }
-function resetTree(r='SEND'){
- if(r=='NS16')return choose('NS16')
- choose('SEND')
+$('all').onclick=()=>choose('SEND')
+$('up').onclick=()=>{
+ if(!active)return
+ const p=active.split('/').slice(0,-1).join('/')
+ choose(p?key(p):'SEND',p)
 }
-$('all').onclick=()=>resetTree()
-$('up').onclick=()=>{let p=anchor.split('/').slice(0,-1).join('/');if(!p||p===home)resetTree();else choose(key(p),p)}
-$('branch').onclick=()=>{view='full';arrangement();fit()}
-$('pin').onclick=()=>resetTree()
+$('branch').onclick=()=>fit()
+$('pin').onclick=()=>choose('SEND')
 jump.onchange=()=>{if(jump.value){choose(jump.value);jump.value=''}}
-$('fit').onclick=fit;$('focusNode').onclick=()=>center();$('plus').onclick=()=>zoom(1.25);$('minus').onclick=()=>zoom(.8);$('percent').onclick=()=>zoom(1/z)
-$('closePanel').onclick=()=>showDetails(false);$('expand').onclick=()=>{side.classList.toggle('wide');fit()}
+$('fit').onclick=()=>fit()
+$('focusNode').onclick=()=>center()
+$('plus').onclick=()=>zoom(1.25)
+$('minus').onclick=()=>zoom(.8)
+$('percent').onclick=()=>zoom(1/z)
+$('closePanel').onclick=()=>showDetails(false)
+$('expand').onclick=()=>{side.classList.toggle('wide');if(activeMode==='focus')center(false);else fit(false)}
 surface.addEventListener('pointermove',ev=>{
  let el=ev.target.closest('.point'),tip=$('tip')
  if(!el||drag||ev.pointerType=='touch'){tip.hidden=true;return}
@@ -333,10 +410,45 @@ surface.addEventListener('pointermove',ev=>{
 surface.onpointerleave=()=>$('tip').hidden=true
 surface.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.002),e.clientX,e.clientY-map.getBoundingClientRect().top)}
 let points=new Map(),moved=false,dist=()=>{let [a,b]=[...points.values()];return Math.hypot(a.x-b.x,a.y-b.y)}
-surface.onpointerdown=e=>{if(!points.size)moved=false;points.set(e.pointerId,{x:e.clientX,y:e.clientY});drag={x:e.clientX,y:e.clientY,tx,ty};surface.querySelector && (e.target.closest('button')||surface).setPointerCapture(e.pointerId)}
-surface.onpointermove=e=>{if(!points.has(e.pointerId))return;let two=points.size==2,d=two?dist():0;points.set(e.pointerId,{x:e.clientX,y:e.clientY});if(two){moved=true;if(d)zoom(dist()/d);return}if(!drag)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;if(moved){tx=drag.tx+dx;ty=drag.ty+dy;transform()}}
-surface.onpointerup=surface.onpointercancel=e=>{points.delete(e.pointerId);drag=null}
-mini.onclick=e=>{let [x,y,r,b]=bounds;tx=map.clientWidth/2-z*((x+r)/2+(e.offsetX/mini.clientWidth-.5)*498/miniScale);ty=map.clientHeight/2-z*((y+b)/2+(e.offsetY/mini.clientHeight-.5)*330/miniScale);transform()}
+surface.onpointerdown=e=>{
+ if(e.pointerType==='mouse'&&e.button!==0)return
+ const interrupted=!!cameraFrame
+ cancelCamera()
+ if(interrupted)transform()
+ if(!points.size)moved=false
+ points.set(e.pointerId,{x:e.clientX,y:e.clientY});drag={x:e.clientX,y:e.clientY,tx,ty}
+ ;(e.target.closest('button')||surface).setPointerCapture?.(e.pointerId)
+}
+surface.onpointermove=e=>{
+ if(!points.has(e.pointerId))return
+ const two=points.size===2,d=two?dist():0
+ points.set(e.pointerId,{x:e.clientX,y:e.clientY})
+ if(two){
+  moved=true
+  if(d){
+   const [a,b]=[...points.values()],r=map.getBoundingClientRect()
+   zoom(dist()/d,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top,true)
+  }
+  return
+ }
+ if(!drag)return
+ const dx=e.clientX-drag.x,dy=e.clientY-drag.y
+ if(Math.abs(dx)+Math.abs(dy)>4)moved=true
+ if(moved){activeMode='manual';tx=drag.tx+dx;ty=drag.ty+dy;transform(true)}
+}
+surface.onpointerup=surface.onpointercancel=e=>{
+ points.delete(e.pointerId)
+ const left=points.values().next().value
+ drag=left?{x:left.x,y:left.y,tx,ty}:null
+ if(!points.size&&moved)transform()
+}
+mini.onclick=e=>{
+ cancelCamera();activeMode='manual'
+ const c=cameraArea()
+ tx=c.x-z*(e.offsetX/mini.clientWidth-.5)*498/miniScale
+ ty=c.y-z*(e.offsetY/mini.clientHeight-.5)*330/miniScale
+ transform()
+}
 function popup(title,body){drawer.innerHTML='<div class="row"><b>'+title+'</b><button class="push" id="hide" title="Закрыть">'+icon('x')+'</button></div>'+body;drawer.hidden=false;drawer.scrollTop=0;$('hide').onclick=()=>drawer.hidden=true}
 function materials(mode='',q=''){
  const index=new Map()
@@ -361,7 +473,7 @@ $('books').onclick=()=>{
  $('findSource').oninput=$('scope').onchange=update;update();$('findSource').focus()
 }
 
-$('help').onclick=()=>popup('Круговое дерево','<p>В центре — issue №4 для Сильвии Проперци. Нажмите «Рукопись» внутри круга, чтобы прочитать сводный результат. Вокруг него восемь математических ветвей и история модели №64.</p><p>Нажмите на карточку, чтобы поставить выбранный шаг в центр и увидеть его основания. Точки на внешней окружности открывают следующий уровень. Раскрытые книжки обозначают статьи. На мелком масштабе приблизьте ветвь, чтобы различить значки. «Назад» возвращает к предыдущему уровню, «Обзор» — к issue.</p><p>В режиме «Всё дерево» цвет обозначает ветвь. Общие шаги повторяются. Сплошные линии показывают состав документа и шаги доказательства, пунктир — остальные связи. Приближайте карту колесом или щипком. Наведите курсор на точку, чтобы прочитать название.</p><p>Клик по узлу прокручивает постоянно открытую рукопись к нужному месту. Нажатие на заголовок теоремы или леммы в тексте выделяет соответствующий узел. «Об узле» открывает карточку с пояснениями, связями и ссылками на первоисточники. Ветка о подструктурах находится за пределами отправленной работы. Режим «Клик: источник» по-прежнему открывает проверенные ссылки в новой вкладке.</p>'+row('MS')+row('NS16'))
+$('help').onclick=()=>popup('Круговое дерево','<p>В центре — issue №4 для Сильвии Проперци. Нажмите «Рукопись» внутри круга, чтобы прочитать сводный результат. Вокруг него восемь математических ветвей и история модели №64.</p><p>Клик по узлу плавно переводит карту к нему, не меняя раскладку дерева. Остальные точки приглушаются, но остаются доступными для клика. Мини-карта показывает всё дерево и текущую область. «Назад» возвращает к родительскому узлу, «Всё дерево» отдаляет карту, а «Обзор» снимает выделение.</p><p>Цвет обозначает ветвь. Общие шаги повторяются. Сплошные линии показывают состав документа и шаги доказательства, пунктир — остальные связи. Приближайте карту колесом или щипком. Наведите курсор на точку, чтобы прочитать название.</p><p>Клик по узлу прокручивает постоянно открытую рукопись к нужному месту. Нажатие на заголовок теоремы или леммы в тексте выделяет соответствующий узел. «Об узле» открывает карточку с пояснениями, связями и ссылками на первоисточники. Ветка о подструктурах находится за пределами отправленной работы. Режим «Клик: источник» по-прежнему открывает проверенные ссылки в новой вкладке.</p>'+row('MS')+row('NS16'))
 $('audit').onclick=()=>{
  popup('Проверка связей','<p class="small">Основное дерево содержит 62 разных узла и 108 связей. В отдельной ветви о под-braces ещё 10 связей. Повторные вхождения общих лемм не увеличивают счётчик. Для каждого перехода указан источник. Чтобы найти ограничения проверки, введите «атрибуция», «аннотация» или «справка».</p><div class="row"><select id="scope"><option>Текущие связи · 118</option><option>Исходные связи · 144</option></select><select id="filter"></select></div><input id="needle" placeholder="Узел, номер, фрагмент обоснования"><div id="registry"></div>')
  let f=$('filter'),g=$('scope'),q=$('needle')
@@ -376,8 +488,10 @@ function search(){let q=query.value.toLowerCase().trim().replace(/[- ]/g,'');let
 query.oninput=query.onfocus=search
 document.addEventListener('click',e=>{let b=e.target.closest('[data-key]'),t=e.target.closest('[data-tab]');if(b&&(!surface.contains(b)||!moved||!e.detail)){const x=sourceClicks&&surface.contains(b)&&activeSource(b.dataset.key,b.dataset.p);if(x?.exact)window.open(x.url,'_blank','noopener');else choose(b.dataset.key,b.dataset.p)}if(t){tab=Number(t.dataset.tab);read()}if(!e.target.closest('header,#drawer,.pin'))drawer.hidden=true})
 document.onkeydown=e=>{if(e.key=='Escape'){if(!drawer.hidden){drawer.hidden=true;query.blur()}else $('closePanel').click()}if(e.key=='/'&&document.activeElement!=query&&document.activeElement.id!="findSource"){e.preventDefault();query.focus()}if(e.key=='Enter'&&document.activeElement==query)drawer.querySelector('[data-key]')?.click()}
-window.onresize=fit
+window.addEventListener('resize',()=>{if(activeMode==='focus')center(false);else if(activeMode==='fit')fit(false);else{cancelCamera();transform()}})
 init()
-if(location.hash&&Object.hasOwn(N,location.hash.slice(1)))choose(location.hash.slice(1))
-else resetTree()
+const initialKey=location.hash.slice(1)
+fit(false)
+if(initialKey&&Object.hasOwn(N,initialKey))choose(initialKey,undefined,false,false)
+else choose('SEND',undefined,false,false)
 </script></html>
