@@ -50,7 +50,7 @@ main{height:calc(100dvh - 128px)}.pin{height:56px;display:flex;align-items:cente
 #surface.has-selection #cards [data-p]:not(.lit){opacity:.43}
 #surface.has-selection #cards [data-p]:not(.lit):hover,
 #surface.has-selection #cards [data-p]:not(.lit):focus-visible{opacity:.85}
-#cards [data-p],.branch-edge{transition:opacity .18s}
+#cards [data-p],.branch-edge{transition:none}#cards .tiny.article .leafbook{filter:none}#focusLabel{left:0;top:0;will-change:transform}
 #surface.has-selection .branch-edge:not(.route){opacity:.19}
 #surface.has-selection .branch-edge.route{opacity:.82;stroke-width:3}
 #surface .branch-edge.active-edge{opacity:1;stroke-width:4}
@@ -178,7 +178,7 @@ function highlight(){
  focusLabel.textContent=active&&active!==home&&active!=='SEND'?title(selected):''
 }
 function annotate(){
- const w=map.clientWidth,h=map.clientHeight,area=cameraArea()
+ const area=cameraArea(),w=area.w,h=area.h
  const taken=[[tx-108*z,ty-108*z,tx+108*z,ty+108*z]]
  const local=boxes.filter(b=>b.level&&b.p!==active&&tx+b.x*z>5&&tx+b.x*z<w-5&&ty+b.y*z>area.top&&ty+b.y*z<h-43)
  local.sort((a,b)=>a.level-b.level)
@@ -196,16 +196,39 @@ function annotate(){
 }
 function legendMark(symbol){return '<span class="legend-mark" aria-hidden="true">'+(symbol==='book'?bookIcon:['result','lemma','step','history'].includes(symbol)?icon(symbol):'<i class="lg-'+symbol+'"></i>')+'</span>'}
 function layoutLegend(){const tools=map.querySelector('.tools');if(tools)$('legend').style.top=(tools.offsetTop+tools.offsetHeight+5)+'px'}
-function cameraArea(){
- const h=map.clientHeight,tools=map.querySelector('.tools')
- const legend=$('legend'),legendEnd=mobile()?0:legend.offsetTop+legend.offsetHeight+6
+let layout=null,miniSnapshot=null,miniContext=null,percentShown=''
+let gestureFrame=0,gestureIdle=0
+function cameraArea(refresh=false){
+ if(layout&&!refresh)return layout
+ const h=map.clientHeight,w=map.clientWidth,tools=map.querySelector('.tools'),phone=mobile()
+ const legend=$('legend'),legendEnd=phone?0:legend.offsetTop+legend.offsetHeight+6
  const y=Math.min(Math.max(12,tools?.offsetTop+tools?.offsetHeight+11||55,legendEnd),h*.44)
- const floor=Math.max(y+36,h-(mobile()?51:59))
- return {x:map.clientWidth/2,y:(y+floor)/2,top:y,height:floor-y}
+ const floor=Math.max(y+36,h-(phone?51:59)),r=map.getBoundingClientRect()
+ return layout={x:w/2,y:(y+floor)/2,top:y,height:floor-y,w,h,left:r.left,screenTop:r.top}
+}
+function prepareMini(){
+ miniContext=mini.getContext('2d')
+ if(!miniContext)return
+ miniSnapshot=document.createElement('canvas');miniSnapshot.width=498;miniSnapshot.height=330
+ const c=miniSnapshot.getContext('2d'),s=miniScale
+ if(!c){miniSnapshot=null;return}
+ c.translate(249,165);c.scale(s,s)
+ for(const t of boxes){c.fillStyle=t.h;c.fillRect(t.x-17,t.y-17,34,34)}
+}
+function cancelGesture(){
+ if(gestureFrame)cancelAnimationFrame(gestureFrame)
+ if(gestureIdle)clearTimeout(gestureIdle)
+ gestureFrame=gestureIdle=0
+}
+function endGesture(){cancelGesture();transform()}
+function queueGesture(){
+ if(!gestureFrame)gestureFrame=requestAnimationFrame(()=>{gestureFrame=0;transform(true)})
+ if(gestureIdle)clearTimeout(gestureIdle)
+ gestureIdle=setTimeout(endGesture,125)
 }
 function fitGoal(){
  const c=cameraArea(),extent=bounds[2]*2
- return {z:Math.max(.016,Math.min(1,Math.max(40,map.clientWidth-16)/extent,c.height/extent)),x:c.x,y:c.y}
+ return {z:Math.max(.016,Math.min(1,Math.max(40,c.w-16)/extent,c.height/extent)),x:c.x,y:c.y}
 }
 function focusGoal(){
  if(!active||!Object.hasOwn(pos,active))return fitGoal()
@@ -214,35 +237,33 @@ function focusGoal(){
  return {z:scale,x:c.x-x*scale,y:c.y-y*scale}
 }
 function transform(moving=false){
+ const area=cameraArea(),w=area.w,h=area.h
  world.style.transform='translate('+tx+'px,'+ty+'px) scale('+z+')'
- $('percent').textContent=Math.max(1,Math.round(z*100))+'%'
+ const percent=Math.max(1,Math.round(z*100))+'%'
+ if(percent!==percentShown){$('percent').textContent=percent;percentShown=percent}
  $('tip').hidden=true;surface.classList.toggle('is-moving',moving)
  if(!moving)annotate()
  const at=active&&pos[active],lx=at?tx+at[0]*z:-1,ly=at?ty+at[1]*z:-1
- const hw=Math.min(126,map.clientWidth*.38),area=cameraArea()
- focusLabel.hidden=!focusLabel.textContent||lx<0||ly<area.top||lx>map.clientWidth||ly>map.clientHeight-42
+ const hw=Math.min(126,w*.38)
+ focusLabel.hidden=!focusLabel.textContent||lx<0||ly<area.top||lx>w||ly>h-42
  if(!focusLabel.hidden){
-  focusLabel.style.left=Math.min(map.clientWidth-hw,Math.max(hw,lx))+'px'
-  focusLabel.style.top=ly+Math.max(8,14*z)+4+'px'
+  const x=Math.min(w-hw,Math.max(hw,lx)),y=ly+Math.max(8,14*z)+4
+  focusLabel.style.transform='translate3d('+x+'px,'+y+'px,0) translateX(-50%)'
  }
- const c=mini.getContext('2d'),s=miniScale
+ const c=miniContext,s=miniScale
  if(!c)return
- c.clearRect(0,0,498,330);c.save();c.translate(249,165);c.scale(s,s)
- for(const t of boxes){
-  c.globalAlpha=!active||t.p===active?1:.53;c.fillStyle=t.h
-  c.fillRect(t.x-17,t.y-17,34,34)
- }
- if(at){c.globalAlpha=1;c.strokeStyle='#5035be';c.lineWidth=2.5/s;c.strokeRect(at[0]-24,at[1]-24,48,48)}
- c.globalAlpha=1;c.strokeStyle='#7050db';c.lineWidth=3/s;c.fillStyle='#774ff51c'
- c.fillRect(-tx/z,-ty/z,map.clientWidth/z,map.clientHeight/z);c.strokeRect(-tx/z,-ty/z,map.clientWidth/z,map.clientHeight/z)
- c.restore()
+ c.clearRect(0,0,498,330);if(miniSnapshot)c.drawImage(miniSnapshot,0,0)
+ c.save();c.translate(249,165);c.scale(s,s)
+ if(at){c.strokeStyle='#5035be';c.lineWidth=2.5/s;c.strokeRect(at[0]-24,at[1]-24,48,48)}
+ c.strokeStyle='#7050db';c.lineWidth=3/s;c.fillStyle='#774ff51c'
+ c.fillRect(-tx/z,-ty/z,w/z,h/z);c.strokeRect(-tx/z,-ty/z,w/z,h/z);c.restore()
 }
 function cancelCamera(){
  if(cameraFrame)cancelAnimationFrame(cameraFrame)
  cameraFrame=0;cameraGoal=null
 }
 function moveCamera(goal,smooth=true){
- cancelCamera()
+ cancelCamera();cancelGesture()
  if(!smooth||reducedMotion.matches||Math.abs(tx-goal.x)+Math.abs(ty-goal.y)+60*Math.abs(z-goal.z)<1){
   z=goal.z;tx=goal.x;ty=goal.y;transform();return
  }
@@ -257,12 +278,12 @@ function moveCamera(goal,smooth=true){
  }
  cameraFrame=requestAnimationFrame(animate)
 }
-function fit(smooth=true){activeMode='fit';moveCamera(fitGoal(),smooth)}
-function center(smooth=true){activeMode=active?'focus':'fit';moveCamera(focusGoal(),smooth)}
-function zoom(f,x=map.clientWidth/2,y=map.clientHeight/2,moving=false){
+function fit(smooth=true){activeMode='fit';cameraArea(true);moveCamera(fitGoal(),smooth)}
+function center(smooth=true){activeMode=active?'focus':'fit';cameraArea(true);moveCamera(focusGoal(),smooth)}
+function zoom(f,x=cameraArea().w/2,y=cameraArea().h/2,moving=false){
  cancelCamera();activeMode='manual'
  const v=Math.min(4,Math.max(fitGoal().z*.68,z*f))
- tx=x+(tx-x)*v/z;ty=y+(ty-y)*v/z;z=v;transform(moving)
+ tx=x+(tx-x)*v/z;ty=y+(ty-y)*v/z;z=v;if(moving)queueGesture();else endGesture()
 }
 reducedMotion.addEventListener?.('change',()=>{if(reducedMotion.matches&&cameraGoal)moveCamera(cameraGoal,false)})
 const manuscriptURL=S.tex.url
@@ -334,7 +355,7 @@ function syncReader(scroll=true){
 }
 function showDetails(show){
  details.hidden=!show;$('nodeInfo').setAttribute('aria-expanded',String(show))
- if(show)details.scrollTop=0
+ if(show){read();details.scrollTop=0}
 }
 $('nodeInfo').onclick=()=>showDetails(details.hidden)
 readerFrame.addEventListener('load',readerMessage)
@@ -386,8 +407,8 @@ function choose(k,p,fromReader=false,smooth=true){
  highlight()
  if(active)center(smooth)
  else if(k==='SEND')fit(smooth)
- else{cancelCamera();transform()}
- read();syncReader(!fromReader);try{history.replaceState(null,'','#'+k)}catch{}
+ else{cancelCamera();endGesture()}
+ if(!details.hidden)read();syncReader(!fromReader);try{history.replaceState(null,'','#'+k)}catch{}
 }
 $('all').onclick=()=>choose('SEND')
 $('up').onclick=()=>{
@@ -411,13 +432,13 @@ surface.addEventListener('pointermove',ev=>{
  tip.textContent=N[el.dataset.key].label;tip.hidden=false;tip.style.left=Math.max(6,Math.min(map.clientWidth-tip.offsetWidth-8,ev.clientX+12))+'px';tip.style.top=Math.max(4,ev.clientY-map.getBoundingClientRect().top-tip.offsetHeight-9)+'px'
 })
 surface.onpointerleave=()=>$('tip').hidden=true
-surface.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.002),e.clientX,e.clientY-map.getBoundingClientRect().top)}
+surface.onwheel=e=>{e.preventDefault();const c=cameraArea(),unit=e.deltaMode===1?16:e.deltaMode===2?c.h:1;zoom(Math.exp(-e.deltaY*unit*.002),e.clientX-c.left,e.clientY-c.screenTop,true)}
 let points=new Map(),moved=false,dist=()=>{let [a,b]=[...points.values()];return Math.hypot(a.x-b.x,a.y-b.y)}
 surface.onpointerdown=e=>{
  if(e.pointerType==='mouse'&&e.button!==0)return
- const interrupted=!!cameraFrame
- cancelCamera()
- if(interrupted)transform()
+ const interrupted=!!(cameraFrame||gestureFrame||gestureIdle)
+ cancelCamera();cancelGesture()
+ if(interrupted)transform(true)
  if(!points.size)moved=false
  points.set(e.pointerId,{x:e.clientX,y:e.clientY});drag={x:e.clientX,y:e.clientY,tx,ty}
  ;(e.target.closest('button')||surface).setPointerCapture?.(e.pointerId)
@@ -429,28 +450,28 @@ surface.onpointermove=e=>{
  if(two){
   moved=true
   if(d){
-   const [a,b]=[...points.values()],r=map.getBoundingClientRect()
-   zoom(dist()/d,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top,true)
+   const [a,b]=[...points.values()],c=cameraArea()
+   zoom(dist()/d,(a.x+b.x)/2-c.left,(a.y+b.y)/2-c.screenTop,true)
   }
   return
  }
  if(!drag)return
  const dx=e.clientX-drag.x,dy=e.clientY-drag.y
  if(Math.abs(dx)+Math.abs(dy)>4)moved=true
- if(moved){activeMode='manual';tx=drag.tx+dx;ty=drag.ty+dy;transform(true)}
+ if(moved){activeMode='manual';tx=drag.tx+dx;ty=drag.ty+dy;queueGesture()}
 }
 surface.onpointerup=surface.onpointercancel=e=>{
  points.delete(e.pointerId)
  const left=points.values().next().value
  drag=left?{x:left.x,y:left.y,tx,ty}:null
- if(!points.size&&moved)transform()
+ if(!points.size&&(moved||gestureFrame||surface.classList.contains('is-moving')))endGesture()
 }
 mini.onclick=e=>{
  cancelCamera();activeMode='manual'
  const c=cameraArea()
  tx=c.x-z*(e.offsetX/mini.clientWidth-.5)*498/miniScale
  ty=c.y-z*(e.offsetY/mini.clientHeight-.5)*330/miniScale
- transform()
+ endGesture()
 }
 function popup(title,body){drawer.innerHTML='<div class="row"><b>'+title+'</b><button class="push" id="hide" title="Закрыть">'+icon('x')+'</button></div>'+body;drawer.hidden=false;drawer.scrollTop=0;$('hide').onclick=()=>drawer.hidden=true}
 $('legendHelp').onclick=()=>{
@@ -508,8 +529,8 @@ function search(){let q=query.value.toLowerCase().trim().replace(/[- ]/g,'');let
 query.oninput=query.onfocus=search
 document.addEventListener('click',e=>{let b=e.target.closest('[data-key]'),t=e.target.closest('[data-tab]');if(b&&(!surface.contains(b)||!moved||!e.detail)){const x=sourceClicks&&surface.contains(b)&&activeSource(b.dataset.key,b.dataset.p);if(x?.exact)window.open(x.url,'_blank','noopener');else choose(b.dataset.key,b.dataset.p)}if(t){tab=Number(t.dataset.tab);read()}if(!e.target.closest('header,#drawer,.pin'))drawer.hidden=true})
 document.onkeydown=e=>{if(e.key=='Escape'){if(!drawer.hidden){if($('legendAudit'))$('hide').click();else{drawer.hidden=true;query.blur()}}else $('closePanel').click()}if(e.key=='/'&&document.activeElement!=query&&document.activeElement.id!="findSource"){e.preventDefault();query.focus()}if(e.key=='Enter'&&document.activeElement==query)drawer.querySelector('[data-key]')?.click()}
-window.addEventListener('resize',()=>{layoutLegend();if(activeMode==='focus')center(false);else if(activeMode==='fit')fit(false);else{cancelCamera();transform()}})
-init()
+window.addEventListener('resize',()=>{layoutLegend();if(activeMode==='focus')center(false);else if(activeMode==='fit')fit(false);else{cameraArea(true);cancelCamera();endGesture()}})
+init();prepareMini()
 const initialKey=location.hash.slice(1)
 fit(false)
 if(initialKey&&Object.hasOwn(N,initialKey))choose(initialKey,undefined,false,false)
