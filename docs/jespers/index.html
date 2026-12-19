@@ -18,10 +18,11 @@ main{height:calc(100dvh - 128px)}.pin{height:56px;display:flex;align-items:cente
 .petal.lengthy b{font-size:14px}.point.tiny{width:24px;height:24px}.tiny span{width:20px;height:20px}.petal b{overflow-wrap:anywhere}
 @media(max-width:800px){.petal.lengthy b{font-size:14px}.petal small{font-size:14px}}
 .point.article{color:var(--h);background:transparent}.article .leafbook{width:34px;height:30px;filter:drop-shadow(0 1px 1px #23234522)}.tiny.article .leafbook{width:24px;height:22px}.point.article:hover .leafbook,.point.article:focus-visible .leafbook{transform:scale(1.35)}.petal .leafbook{width:22px;height:20px}.petal:has(.leafbook){border-bottom:3px solid var(--h)}.leafbook{vertical-align:middle;flex-shrink:0}.legend .leafbook{color:#197b69;margin-right:4px;width:20px;height:18px}.legend{gap:8px}.via em{display:block;color:#546576;font:12px/1.5 Arial;margin-top:6px}
+#sourceMode{font:inherit;border:0;border-radius:8px;padding:7px 10px;background:#fff;color:#4a368e;box-shadow:0 1px 4px #30264d30}#sourceMode[aria-pressed=true]{background:#5742ac;color:white}.source-jumps{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}.source-jumps a{padding:7px 10px;border-radius:7px;background:#eeeaff;color:#382383;font-weight:600}.source-jumps small{flex-basis:100%;color:#5a546c}
 </style>
 <header><svg viewBox="0 0 40 40"><path d="M7 21 21 6 33 16 24 33 7 21 33 16M21 6l3 27" stroke="currentColor" stroke-width="2" fill="none"/><g stroke="white" stroke-width="2" fill="currentColor"><circle cx="7" cy="21" r="6"/><circle cx="21" cy="6" r="5.6"/><circle cx="33" cy="16" r="5.6"/><circle cx="24" cy="33" r="6"/></g></svg><b>Jespers et al.</b><div class="subtitle">Круговое дерево</div><label class="row search"><i data-i="search"></i><input id="query" placeholder="Поиск по дереву" aria-label="Поиск по дереву"><kbd>/</kbd></label><button id="books" title="Материалы"><i data-i="book"></i><span>Материалы</span></button><button id="help" title="Как читать карту"><i data-i="help"></i></button></header>
 <div class="pin"><button id="pin"><strong>Properzi/Rump.jl &nbsp; #4</strong> <span>Сильвии Проперци · 12 декабря 2026</span></button><a href="https://github.com/Properzi/Rump.jl/issues/4" target="_blank">GitHub</a><button id="audit">Проверка связей</button></div><main><section id="map"><div id="surface"><div id="world"><svg id="lines"></svg><div id="cards"></div></div><div id="texts"></div></div><div id="tip" hidden></div>
-<div class="tools"><div class="bar float"><button id="all" class="on"><i data-i="graph"></i>Обзор</button><button id="branch"><i data-i="path"></i>Всё дерево</button><button id="up" title="На один уровень ближе к корню">Назад</button></div><select id="jump" aria-label="Выбрать результат"></select><div class="count float" id="count"></div></div><div class="legend" id="legend"></div>
+<div class="tools"><div class="bar float"><button id="all" class="on"><i data-i="graph"></i>Обзор</button><button id="branch"><i data-i="path"></i>Всё дерево</button><button id="up" title="На один уровень ближе к корню">Назад</button></div><select id="jump" aria-label="Выбрать результат"></select><button id="sourceMode" aria-pressed="false" title="Открывать точное место в новой вкладке при клике по узлу">Клик: карта</button><div class="count float" id="count"></div></div><div class="legend" id="legend"></div>
 <div class="zoom float"><button id="minus" title="Уменьшить">−</button><button id="percent" title="Масштаб 100%"></button><button id="plus" title="Увеличить">+</button><div class="sep"></div><button id="fit" title="Показать дерево"><i data-i="fit"></i></button><button id="focusNode" title="К выбранному узлу"><i data-i="focus"></i></button></div><canvas class="float" id="mini" width="498" height="330" title="Перейти к области карты"></canvas>
 </section><aside id="side"><div class="head row"><div id="type"></div><button class="push" id="expand" title="Изменить ширину"><i data-i="expand"></i></button><button id="closePanel" title="Скрыть панель"><i data-i="x"></i></button></div><article id="paper"></article></aside></main><div id="drawer" class="drawer float" hidden></div>
 <script>
@@ -162,6 +163,39 @@ function fit(){
  z=Math.max(.06,Math.min(dense?1:1.35,(map.clientWidth-15)/(bounds[2]*2),(h-top-foot)/(bounds[2]*2)));tx=map.clientWidth/2;ty=top+(h-top-foot)/2;transform()
 }
 function zoom(f,x=map.clientWidth/2,y=map.clientHeight/2){let v=Math.min(4,Math.max(.05,z*f));tx=x+(tx-x)*v/z;ty=y+(ty-y)*v/z;z=v;transform()}
+const manuscriptURL=S.tex.url
+const questionFor={MS:'jask',RANK:'jask',Q21:'jask',STAR:'jstar',U10:'jstar',INJ:'jstar',NEGSTAR:'jstar',Q38:'jq',FIB:'jq',RING:'jring',NS16:'jask',THM54:'jrf',LOC:'jmodel',SIG:'jsig',IMAGE:'jst'}
+const notesAt={SEND:{url:S.contact.url,note:'Сообщение с рукописью',exact:true},MS:{url:manuscriptURL+'#L59-L70',note:'Рукопись · Теорема 1.1 и соответствие вопросам',exact:true},THM54:{...S.jrf,exact:true},Q38:{url:manuscriptURL+'#L347-L367',note:'Рукопись · §8, Теорема 8.1 и доказательство',exact:true},RING:{url:manuscriptURL+'#L419-L436',note:'Рукопись · §10, Теорема 10.1 и доказательство',exact:true},STAR:{url:manuscriptURL+'#L328-L345',note:'Рукопись · §7, случаи без ограничения категории',exact:true},SP:{url:manuscriptURL+'#L423-L424',note:'Рукопись · где применяется теорема Спекера',exact:true}}
+const paperAt={JLP:S.jask.url,POST:'https://arxiv.org/pdf/2306.08284#page=11',ORZA:'https://arxiv.org/pdf/2002.12131#page=3',BACH:'https://arxiv.org/pdf/1611.08138#page=25',BSS:'https://arxiv.org/pdf/1805.07630#page=7',BNS:'https://arxiv.org/pdf/1908.08301v1#page=13',FENN:'https://arxiv.org/pdf/1409.2823#page=31'}
+const isPassage=url=>/^https:\/\/[^#]+#(?:L\d+|page=\d+|S\d+|issuecomment-\d+)/.test(url||'')
+function destination(k,via){
+ const sources=N[k].sources.split(';').map(i=>S[i]).filter(x=>x&&x.url.startsWith('https://'))
+ if(kind(k)==='book'){
+  const linked=via&&[via.ref,via.also,via.extra].find(u=>isPassage(u)&&(/arxiv\.org/.test(u)))
+  const url=linked||paperAt[k]
+  if(url)return {url,note:'Место в статье',exact:true}
+  return sources[0]&&{...sources[0],exact:false}
+ }
+ if(notesAt[k])return notesAt[k]
+ const link=sources.find(s=>isPassage(s.url)&&s.url.startsWith(manuscriptURL+'#'))||sources.find(s=>isPassage(s.url)&&!/Связь с узлом/.test(s.note))
+ return link?{...link,exact:true}:sources[0]&&{...sources[0],exact:false}
+}
+function activeSource(k,p){
+ const parent=(p||'').split('/').slice(0,-1).reverse().find(x=>N[x])
+ return destination(k,E.find(e=>e.source===k&&e.target===parent))
+}
+function sourceJumps(k,via){
+ const first=destination(k,via),original=S[questionFor[k]]
+ const link=(x,label)=>'<a class="source-jump" target="_blank" rel="noopener" href="'+esc(x.url)+'" title="'+esc(x.note)+'">'+esc(label)+' ↗</a>'
+ if(!first&&!original)return ''
+ return '<div class="source-jumps">'+(first?link(first,first.exact?(first.note.startsWith('Рукопись')?'Место в рукописи':'К фрагменту источника'):'Открыть источник'):'')+(original&&original.url!==first?.url?link(original,['MS','RANK','Q21','STAR','U10','INJ','NEGSTAR','Q38','FIB','RING','NS16'].includes(k)?'Постановка у Джесперса':'Место у Джесперса'):'')+(first&&!first.exact?'<small>Для этого узла отдельная страница или якорь не сверены.</small>':'')+'</div>'
+}
+let sourceClicks=false
+$('sourceMode').onclick=()=>{
+ sourceClicks=!sourceClicks
+ $('sourceMode').setAttribute('aria-pressed',String(sourceClicks))
+ $('sourceMode').textContent=sourceClicks?'Клик: источник':'Клик: карта'
+}
 function refs(e){
  return '<div class="refs">'+[e.ref,e.also,e.extra].map((url,i)=>!url?'':'<a target="_blank" rel="noopener" href="'+esc(url)+'">'+(url.includes('2606.27056v2#')?'JLP · '+url.split('#')[1].replace(/S(\d+)\.Thmthm/,'$1.').replace('S1.p5','★').replace('S1.p11','Введение'):url.includes('.tex#L')?'TeX · '+url.split('#L')[1].replace('-L','–'):url.includes('issuecomment')?'Комментарий №'+url.split('issuecomment-')[1]:url.includes('/issues/')?'Issue №'+url.split('/issues/')[1]:url.includes('arxiv.org')?'Статья на arXiv':url.includes('doi.org')?'Публикация':url.includes('github.')?'Репозиторий':'Источник')+'</a>').join('')+'</div>'
 }
@@ -175,7 +209,7 @@ function read(){
  let context=via&&tab===0?'<section class="via"><small>'+esc(N[arrival].short||N[arrival].label)+'</small><b>'+modes[via.relation]+'</b>'+esc(via.reason)+'<em>'+esc(via.level)+'</em>'+refs(via)+'</section>':''
  let proof=n.ru?'<p>'+n.ru.replaceAll('\n\n','</p><p>')+'<span class="end"></span></p><details><summary>Оригинал на английском</summary>'+n.proof+'</details>':n.proof||''
  let related=(ar,field)=>ar.map(e=>row(e[field],modes[e.relation]+' · '+e.level+' · '+e.reason)+refs(e)).join('')
- paper.innerHTML='<h1>'+esc(n.label)+'</h1><p class="lead">'+esc(n.description)+'</p>'+(k=='SEND'&&tab===0?'<div class="quick">'+row('MS','Теорема 1.1 · открыть текст')+'</div>':'')+context+'<div class="memo"><b>'+(mainKeys.includes(k)?'Результат проверки':nsKeys.includes(k)?'Отдельное исследование':'Архив исходной карты')+'</b>'+esc(n.audit)+'</div><div class="tabs">'+[n.record?'Материал':!proof?'Источник':k=='DEF'||k=='SIG'||k=='MS'?'Текст':'Доказательство','Связи · '+(a.length+b.length),...(proof?['Источники']:[])].map((t,i)=>'<button data-tab="'+i+'" class="'+(tab==i?'on':'')+'">'+t+'</button>').join('')+'</div>'+(tab==1?((a.length?'<h3>Основания и контекст</h3>'+related(a,'source'):(kind(k)=='book'?'<p>Внешняя статья. Основание ветви.</p>':'<p>В активном дереве зависимостей нет.</p>'))+(b.length?'<h3>Где упоминается или применяется</h3>'+related(b,'target'):'')):tab==2?links:proof?'<div class="proof">'+proof+'</div>'+(a.length?'<h3>Основания</h3>'+a.map(e=>row(e.source,modes[e.relation])).join(''):'')+'<h3>Источник</h3>'+links:links+'<h3>Связанные узлы</h3>'+b.map(e=>row(e.target)).join(''))
+ paper.innerHTML='<h1>'+esc(n.label)+'</h1><p class="lead">'+esc(n.description)+'</p>'+sourceJumps(k,via)+(k=='SEND'&&tab===0?'<div class="quick">'+row('MS','Теорема 1.1 · открыть текст')+'</div>':'')+context+'<div class="memo"><b>'+(mainKeys.includes(k)?'Результат проверки':nsKeys.includes(k)?'Отдельное исследование':'Архив исходной карты')+'</b>'+esc(n.audit)+'</div><div class="tabs">'+[n.record?'Материал':!proof?'Источник':k=='DEF'||k=='SIG'||k=='MS'?'Текст':'Доказательство','Связи · '+(a.length+b.length),...(proof?['Источники']:[])].map((t,i)=>'<button data-tab="'+i+'" class="'+(tab==i?'on':'')+'">'+t+'</button>').join('')+'</div>'+(tab==1?((a.length?'<h3>Основания и контекст</h3>'+related(a,'source'):(kind(k)=='book'?'<p>Внешняя статья. Основание ветви.</p>':'<p>В активном дереве зависимостей нет.</p>'))+(b.length?'<h3>Где упоминается или применяется</h3>'+related(b,'target'):'')):tab==2?links:proof?'<div class="proof">'+proof+'</div>'+(a.length?'<h3>Основания</h3>'+a.map(e=>row(e.source,modes[e.relation])).join(''):'')+'<h3>Источник</h3>'+links:links+'<h3>Связанные узлы</h3>'+b.map(e=>row(e.target)).join(''))
  paper.querySelectorAll('a[href]').forEach(a=>{if(!/^https?:/.test(a.getAttribute('href')))a.removeAttribute('href');else{a.target='_blank';a.rel='noopener'}})
  paper.scrollTop=0
 }
@@ -237,7 +271,7 @@ $('books').onclick=()=>{
  $('findSource').oninput=$('scope').onchange=update;update();$('findSource').focus()
 }
 
-$('help').onclick=()=>popup('Круговое дерево','<p>В центре — issue №4 для Сильвии Проперци. Нажмите «Рукопись» внутри круга, чтобы прочитать сводный результат. Вокруг него восемь математических ветвей и история модели №64.</p><p>Нажмите на карточку, чтобы поставить выбранный шаг в центр и увидеть его основания. Точки на внешней окружности открывают следующий уровень. Раскрытые книжки обозначают статьи. На мелком масштабе приблизьте ветвь, чтобы различить значки. «Назад» возвращает к предыдущему уровню, «Обзор» — к issue.</p><p>В режиме «Всё дерево» цвет обозначает ветвь. Общие шаги повторяются. Сплошные линии показывают состав документа и шаги доказательства, пунктир — остальные связи. Приближайте карту колесом или щипком. Наведите курсор на точку, чтобы прочитать название.</p><p>Панель «Связи» поясняет каждое использование. Ветка о подструктурах находится за пределами отправленной работы.</p>'+row('MS')+row('NS16'))
+$('help').onclick=()=>popup('Круговое дерево','<p>В центре — issue №4 для Сильвии Проперци. Нажмите «Рукопись» внутри круга, чтобы прочитать сводный результат. Вокруг него восемь математических ветвей и история модели №64.</p><p>Нажмите на карточку, чтобы поставить выбранный шаг в центр и увидеть его основания. Точки на внешней окружности открывают следующий уровень. Раскрытые книжки обозначают статьи. На мелком масштабе приблизьте ветвь, чтобы различить значки. «Назад» возвращает к предыдущему уровню, «Обзор» — к issue.</p><p>В режиме «Всё дерево» цвет обозначает ветвь. Общие шаги повторяются. Сплошные линии показывают состав документа и шаги доказательства, пунктир — остальные связи. Приближайте карту колесом или щипком. Наведите курсор на точку, чтобы прочитать название.</p><p>Панель «Связи» поясняет каждое использование. Ветка о подструктурах находится за пределами отправленной работы. В карточке сверху есть ссылки на подтверждённый фрагмент и, для основных вопросов, на постановку у Джесперса. Переключите «Клик: карта» на «Клик: источник», чтобы одиночный клик по узлу открывал фрагмент в новой вкладке. Если точного места нет, открывается карточка с доступным источником.</p>'+row('MS')+row('NS16'))
 $('audit').onclick=()=>{
  popup('Проверка связей','<p class="small">Основное дерево содержит 62 разных узла и 108 связей. В отдельной ветви о под-braces ещё 10 связей. Повторные вхождения общих лемм не увеличивают счётчик. Для каждого перехода указан источник. Чтобы найти ограничения проверки, введите «атрибуция», «аннотация» или «справка».</p><div class="row"><select id="scope"><option>Текущие связи · 118</option><option>Исходные связи · 144</option></select><select id="filter"></select></div><input id="needle" placeholder="Узел, номер, фрагмент обоснования"><div id="registry"></div>')
  let f=$('filter'),g=$('scope'),q=$('needle')
@@ -250,7 +284,7 @@ $('audit').onclick=()=>{
 }
 function search(){let q=query.value.toLowerCase().trim().replace(/[- ]/g,'');let list=keys.filter(k=>[k,code(k),titles[k],N[k].label,N[k].description,N[k].num].join(' ').toLowerCase().replace(/[- ]/g,'').includes(q));popup(q?'Найдено · '+list.length:'Основные результаты',(q?list:Object.keys(titles)).map(k=>row(k,code(k))).join('')||'<p>Совпадений нет</p>')}
 query.oninput=query.onfocus=search
-document.addEventListener('click',e=>{let b=e.target.closest('[data-key]'),t=e.target.closest('[data-tab]');if(b&&(!surface.contains(b)||!moved||!e.detail))choose(b.dataset.key,b.dataset.p);if(t){tab=Number(t.dataset.tab);read()}if(!e.target.closest('header,#drawer,.pin'))drawer.hidden=true})
+document.addEventListener('click',e=>{let b=e.target.closest('[data-key]'),t=e.target.closest('[data-tab]');if(b&&(!surface.contains(b)||!moved||!e.detail)){const x=sourceClicks&&surface.contains(b)&&activeSource(b.dataset.key,b.dataset.p);if(x?.exact)window.open(x.url,'_blank','noopener');else choose(b.dataset.key,b.dataset.p)}if(t){tab=Number(t.dataset.tab);read()}if(!e.target.closest('header,#drawer,.pin'))drawer.hidden=true})
 document.onkeydown=e=>{if(e.key=='Escape'){if(!drawer.hidden){drawer.hidden=true;query.blur()}else $('closePanel').click()}if(e.key=='/'&&document.activeElement!=query&&document.activeElement.id!="findSource"){e.preventDefault();query.focus()}if(e.key=='Enter'&&document.activeElement==query)drawer.querySelector('[data-key]')?.click()}
 window.onresize=fit
 init()
